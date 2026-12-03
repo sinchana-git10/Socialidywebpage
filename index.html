@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<!--
+  SocialIDy WEBSITE — SINGLE FILE SOURCE CODE
+  HTML = website structure; CSS = colors/layout/responsiveness; React + JavaScript = pages and behaviour.
+  Edit the text inside the matching page component. Edit brand colors in :root.
+  Service and technology card content is stored in SERVICES and TECHNOLOGIES arrays.
+  The forms are frontend demonstrations only; they do not send data to a backend.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0A4552" />
+  <meta name="description" content="SocialIDy — a privacy-first digital identity platform concept by DataDice Technologies." />
+  <title>SocialIDy | Your Identity, Protected</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* CSS STYLES: all visual design rules for the website are in this section. */
+    /* BRAND COLOR VARIABLES are defined in :root just below. */
+    :root {
+      --teal: #0A4552;
+      --teal-mid: #0E697C;
+      --teal-dark: #062830;
+      --gold: #D99B26;
+      --gold-light: #FDF6E7;
+      --sky: #7DD3FC;
+      --bg: #F2F8F9;
+      --surface: #FFFFFF;
+      --surface-tint: #E4F1F4;
+      --ink: #08262E;
+      --muted: #526B73;
+      --border: #CBE0E5;
+      --shadow-sm: 0 5px 18px rgba(10,69,82,.07);
+      --shadow-md: 0 16px 38px rgba(6,40,48,.12);
+      --shadow-lg: 0 28px 70px rgba(6,40,48,.2);
+      --radius: 18px;
+      --ease: 220ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    /* GLOBAL RESET: removes default browser spacing and makes element sizing consistent. */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.menu-open { overflow: hidden; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    img, svg, video { max-width: 100%; }
+    h1, h2, .serif { font-family: Fraunces, Georgia, serif; letter-spacing: -.035em; line-height: 1.12; }
+    h3, h4, .ui { font-family: "Plus Jakarta Sans", Inter, sans-serif; line-height: 1.28; }
+    p { color: var(--muted); }
+
+    /* SHARED LAYOUT: reusable container, section spacing, headings, buttons and cards. */
+    .container { width: min(1220px, calc(100% - 48px)); margin: 0 auto; }
+    .section { padding: 88px 0; }
+    .section-white { background: linear-gradient(180deg,#fff 0%,#F5FAFB 100%); }
+    .section-tint { background: linear-gradient(145deg,#EAF4F6 0%,#DDECEF 100%); }
+    .section-dark { background: linear-gradient(135deg,var(--teal-dark),var(--teal)); color: white; }
+    .section-heading { max-width: 760px; margin: 0 auto 48px; text-align: center; }
+    .section-heading h2 { font-size: clamp(2rem,4vw,3rem); color: var(--teal-dark); margin: 12px 0 14px; }
+    .section-heading p { font-size: 1.04rem; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid rgba(10,69,82,.16); border-radius: 999px;
+      background: #E5F1F3; color: var(--teal); padding: 7px 13px;
+      font: 800 .72rem "Plus Jakarta Sans",sans-serif; letter-spacing: .09em; text-transform: uppercase;
+    }
+    .eyebrow.gold { background: var(--gold-light); color: #80540B; border-color: rgba(217,155,38,.32); }
+    .eyebrow.dark { color: #FDE68A; background: rgba(255,255,255,.09); border-color: rgba(253,230,138,.3); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 44px; padding: 11px 24px; border-radius: 10px;
+      border: 1px solid transparent; font: 600 .9rem "Plus Jakarta Sans",sans-serif;
+      transition: transform var(--ease), box-shadow var(--ease), background var(--ease), border-color var(--ease);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color: white; background: var(--teal); box-shadow: 0 4px 14px rgba(10,69,82,.25); }
+    .btn-primary:hover { background: #07333D; box-shadow: 0 8px 20px rgba(10,69,82,.28); }
+    .btn-gold { background: linear-gradient(135deg,#F0BC55,var(--gold)); color: #172D30; box-shadow: 0 8px 22px rgba(217,155,38,.22); }
+    .btn-gold:hover { background: #C88B1C; }
+    .btn-outline { color: var(--teal); background: transparent; border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-tint); border-color: var(--teal); }
+    .btn-light { color: white; border-color: rgba(255,255,255,.38); background: rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+    .btn-light:hover { background: rgba(255,255,255,.16); }
+    .button-row { display: flex; flex-wrap: wrap; gap: 13px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 27px; box-shadow: var(--shadow-sm); transition: transform var(--ease),box-shadow var(--ease),border-color var(--ease);
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); border-color: #8AB9C3; }
+    .icon-box {
+      width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 18px;
+      border-radius: 15px; background: linear-gradient(145deg,#E8F4F6,#D4E9ED); color: var(--teal); font-size: 1.45rem;
+    }
+    .status { display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 10px; font-size: .69rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #80540B; background: var(--gold-light); border: 1px solid rgba(217,155,38,.3); }
+    .muted-small { color: var(--muted); font-size: .86rem; }
+
+    /* BRANDING + NAVIGATION: matches the 1st screenshot layout and colors. */
+    .navbar {
+      position: sticky; top: 0; z-index: 1000; background: rgba(235, 245, 247, 0.95);
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(14px);
+    }
+    .nav-inner { height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { border: 0; background: transparent; display: inline-flex; text-align: left; align-items: center; gap: 12px; }
+    .brand-symbol { width: 46px; height: 46px; color: var(--teal); flex: 0 0 auto; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-name { font: 700 1.55rem Fraunces,serif; color: var(--teal); line-height: 1.05; letter-spacing: -0.02em; }
+    .powered { display: inline-flex; gap: 5px; align-items: flex-start; margin-top: 4px; font: 700 .64rem "Plus Jakarta Sans",sans-serif; color: #2B3B3A; }
+    .dd-mark { display: inline-flex; flex-direction: column; line-height: 1; }
+    .dd-top { display: inline-flex; align-items: center; font-size: .72rem; font-weight: 800; letter-spacing: -0.01em; color: #167C2B; }
+    .dd-top b { color: #EB2B18; font-weight: 800; }
+    .dd-bottom { border-top: 1px solid #F4A261; padding-top: 2px; margin-top: 1.5px; color: #5B9BD5; font-size: .58rem; font-weight: 600; letter-spacing: 0.02em; }
+    .nav-menu { display: flex; align-items: center; gap: 28px; }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-link { position: relative; border: 0; background: transparent; padding: 6px 2px; color: #3D5A63; font: 600 .92rem "Plus Jakarta Sans",sans-serif; transition: var(--ease); }
+    .nav-link:hover,.nav-link.active { color: var(--teal); }
+    .nav-link.active:after { content:""; position:absolute; height:2.5px; left:0; right:0; bottom:-3px; background:var(--teal); border-radius:2px; }
+    .nav-cta { margin-left: 36px; padding: 10px 24px; font-size: .88rem; }
+    .nav-cta.active-page { box-shadow: 0 0 0 2.5px var(--gold); }
+    .menu-toggle { display: none; border: 1px solid var(--border); background: white; color: var(--teal); border-radius: 10px; width: 44px; height: 44px; font-size: 1.25rem; }
+
+    /* HOME PAGE HERO STYLES: video background, gradient, headline and right-side artwork. */
+    .hero {
+      position: relative; overflow: hidden; isolation: isolate; padding: 88px 0 94px;
+      color: white; background: radial-gradient(circle at 78% 45%,rgba(14,105,124,.8),transparent 35%),linear-gradient(125deg,#041F26 0%,#0A4552 56%,#0E697C 100%);
+    }
+    .hero-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.13; mix-blend-mode:screen; z-index:-3; pointer-events:none; }
+    .hero-grid { position:absolute; inset:0; z-index:-2; opacity:.38; pointer-events:none; background-image:linear-gradient(rgba(125,211,252,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.08) 1px,transparent 1px); background-size:46px 46px; mask-image:linear-gradient(90deg,black,transparent 95%); }
+    .hero-glow { position:absolute; width:520px; height:520px; right:-120px; top:-190px; border-radius:50%; background:rgba(125,211,252,.12); filter:blur(35px); z-index:-1; }
+    .hero-layout { display:grid; grid-template-columns:1.03fr .97fr; align-items:center; gap:54px; }
+    .hero h1 { color:white; font-size:clamp(2.55rem,5vw,4.35rem); margin:20px 0 20px; max-width:680px; }
+    .hero h1 span { color:#FDE68A; }
+    .hero-copy { color:#D9EDF1; max-width:620px; font-size:1.06rem; margin-bottom:29px; }
+    .hero-note { margin-top:22px; color:#B8DCE3; font-size:.78rem; }
+    .visual-panel {
+      position:relative; border:1px solid rgba(217,155,38,.38); border-radius:28px; padding:24px;
+      background:rgba(4,31,38,.58); box-shadow:0 30px 70px rgba(0,0,0,.27); backdrop-filter:blur(14px);
+      animation:float 6s ease-in-out infinite;
+    }
+    .visual-top { display:flex; justify-content:space-between; align-items:center; color:#D7ECF0; font-size:.75rem; margin-bottom:12px; }
+    .visual-top strong { color:#FDE68A; font-size:.73rem; }
+    .identity-art { width:100%; display:block; }
+    .visual-bottom { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; border-top:1px solid rgba(255,255,255,.14); padding-top:14px; margin-top:8px; color:#D7ECF0; font-size:.76rem; }
+    .visual-bottom strong { color:#FDE68A; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+    @keyframes scan { 0%{transform:translateY(-30px);opacity:0} 45%{opacity:1} 100%{transform:translateY(35px);opacity:0} }
+    .scan-line { animation:scan 3s ease-in-out infinite; }
+    .split { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:56px; }
+    .split h2 { color:var(--teal-dark); font-size:clamp(2rem,3.5vw,2.8rem); margin:14px 0 18px; }
+    .split p { margin-bottom:14px; }
+    .principle-list { display:grid; gap:12px; margin-top:22px; }
+    .principle { display:flex; gap:12px; align-items:flex-start; color:var(--ink); font-size:.91rem; }
+    .check { width:25px; height:25px; display:grid; place-items:center; flex:0 0 auto; border-radius:50%; background:#E3F2E9; color:#187443; font-weight:800; }
+    .service-card { min-height:250px; display:flex; flex-direction:column; }
+    .service-card p { flex:1; }
+    .service-card .status { align-self:flex-start; margin-bottom:15px; }
+    .cta-band { padding:34px 38px; border-radius:24px; display:flex; align-items:center; justify-content:space-between; gap:24px; color:white; background:linear-gradient(115deg,#062830,#0A4552 65%,#0E697C); box-shadow:var(--shadow-md); }
+    .cta-band h3 { color:white; font-size:1.45rem; margin:7px 0; }
+    .cta-band p { color:#D7ECF0; max-width:670px; font-size:.91rem; }
+
+    /* INNER PAGE BANNERS: used at the top of Our Story, Ecosystem, Technology and Contact. */
+    .page-hero { text-align:center; padding:68px 0 72px; color:white; background:radial-gradient(circle at 85% 15%,rgba(125,211,252,.18),transparent 28%),linear-gradient(130deg,#062830,#0A4552 60%,#0E697C); }
+    .page-hero h1 { color:white; font-size:clamp(2.3rem,4vw,3.45rem); margin:17px 0 13px; }
+    .page-hero p { color:#D7ECF0; max-width:720px; margin:0 auto; font-size:1.02rem; }
+    .story-quote { border-left:4px solid var(--gold); padding:14px 0 14px 20px; margin-top:22px; color:var(--teal); font:600 1.13rem Fraunces,serif; }
+    .mission-card { padding:27px; border-radius:18px; background:var(--surface-tint); border:1px solid var(--border); }
+    .mission-card.gold { background:var(--gold-light); border-color:#F0D8A8; }
+    .mission-card h3 { margin-bottom:9px; color:var(--teal-dark); }
+    .tech-card { min-height:220px; }
+    .tech-card .icon-box { font-size:1.35rem; }
+
+    /* CONTACT PAGE FORMS: enquiry form and business/collaboration form layout. */
+    .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:stretch; }
+    .contact-card { padding:30px; }
+    .contact-card h2 { color:var(--teal-dark); font-size:1.8rem; margin-bottom:8px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .field { margin-top:15px; }
+    .field label { display:block; color:var(--teal-dark); font:700 .82rem "Plus Jakarta Sans",sans-serif; margin-bottom:7px; }
+    .field input,.field select,.field textarea {
+      width:100%; border:1.5px solid var(--border); border-radius:10px; padding:12px 13px;
+      color:var(--ink); background:white; outline:none; transition:border var(--ease),box-shadow var(--ease);
+    }
+    .field textarea { resize:vertical; min-height:125px; }
+    .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--teal-mid); box-shadow:0 0 0 3px rgba(14,105,124,.12); }
+    .field input::placeholder,.field textarea::placeholder { color:#8A9DA2; }
+    .form-message { margin:15px 0; border-radius:10px; padding:12px 14px; font-size:.87rem; }
+    .form-message.error { color:#8B1E1E; background:#FDE8E8; border:1px solid #F4CACA; }
+    .form-message.success { color:#155A3A; background:#E4F5EB; border:1px solid #BCE3CB; }
+    .collab-panel { background:linear-gradient(160deg,#F8FCFC,#EAF4F6); border-top:4px solid var(--teal); }
+    .collab-links { display:grid; gap:12px; margin-top:22px; }
+    .collab-link { display:flex; gap:12px; align-items:center; padding:13px; border:1px solid var(--border); border-radius:12px; background:white; }
+    .collab-link b { display:block; color:var(--teal-dark); font-size:.87rem; }
+    .collab-link span { display:block; color:var(--muted); font-size:.78rem; }
+    .notice { margin-top:20px; padding:13px 15px; border-radius:12px; color:#5C4A21; background:#FFF8E8; border:1px solid #F0DDAF; font-size:.82rem; }
+
+    /* FOOTER: bottom navigation, brand description and prototype notice. */
+    .footer { color:#D7ECF0; padding:62px 0 26px; background:linear-gradient(180deg,#07313B,#041F26); }
+    .footer-grid { display:grid; grid-template-columns:1.5fr 1fr 1fr 1.25fr; gap:34px; padding-bottom:38px; border-bottom:1px solid rgba(255,255,255,.13); }
+    .footer h4 { color:white; font-size:.93rem; margin-bottom:15px; }
+    .footer p,.footer li { color:#B8DCE3; font-size:.83rem; }
+    .footer ul { list-style:none; display:grid; gap:9px; }
+    .footer-link { color:#D7ECF0; border:0; background:none; text-align:left; font-size:.83rem; }
+    .footer-link:hover { color:#FDE68A; }
+    .footer-bottom { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; padding-top:22px; color:#A9CBD2; font-size:.78rem; }
+    .reveal { opacity:0; transform:translateY(18px); transition:opacity .65s ease,transform .65s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    @media (max-width: 1024px) {
+      .nav-links { gap:15px; }
+      .nav-menu { gap:17px; }
+      .nav-cta { margin-left: 16px; }
+      .hero-layout { gap:30px; }
+      .grid-4 { grid-template-columns:repeat(2,1fr); }
+      .footer-grid { grid-template-columns:1.3fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .container { width:min(100% - 34px,620px); }
+      .section { padding:66px 0; }
+      .menu-toggle { display:block; }
+      .nav-menu {
+        display:none; position:absolute; top:82px; left:0; right:0; padding:24px;
+        background:var(--bg); border-bottom:1px solid var(--border); box-shadow:var(--shadow-md);
+        align-items:flex-start; flex-direction:column; gap:18px;
+      }
+      .nav-menu.open { display:flex; }
+      .nav-links { align-items:flex-start; flex-direction:column; gap:14px; }
+      .nav-link { text-align:left; padding:6px 0; }
+      .nav-cta { margin-left: 0; margin-top: 8px; }
+      .hero { padding:67px 0 72px; }
+      .hero-layout,.split,.grid-2,.contact-grid { grid-template-columns:1fr; }
+      .hero-layout { gap:40px; }
+      .hero h1 { font-size:clamp(2.45rem,11vw,3.6rem); }
+      .visual-panel { max-width:560px; margin:0 auto; width:100%; }
+      .grid-3 { grid-template-columns:1fr; }
+      .cta-band { align-items:flex-start; flex-direction:column; padding:28px; }
+      .footer-grid { grid-template-columns:1fr 1fr; gap:26px; }
+      .split { gap:30px; }
+    }
+    @media (max-width: 480px) {
+      .brand-name { font-size:1.35rem; }
+      .brand-symbol { width:38px; height:38px; }
+      .form-grid,.grid-4,.footer-grid { grid-template-columns:1fr; }
+      .contact-card { padding:22px; }
+      .hero .button-row .btn { width:100%; }
+      .page-hero { padding:56px 0; }
+    }
+    /* ACCESSIBILITY: respect the visitor setting to reduce animations. */
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*:after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+      .reveal { opacity:1; transform:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- REACT MOUNT POINT: React displays the entire website inside this element. -->
+  <div id="root"></div>
+
+  <!-- REACT APPLICATION: JavaScript components and website interactions start here. Babel enables JSX in the browser. -->
+  <script type="text/babel">
+    // REACT HOOKS: useState stores changing data; useEffect runs side effects; useRef accesses an element.
+    const { useEffect, useRef, useState } = React;
+
+    // SERVICE CONTENT DATA: each object becomes a service card on the Home and Ecosystem pages.
+    const SERVICES = [
+      {
+        id: "aadhaar", icon: "🪪", title: "Aadhaar-Based Identity Verification",
+        status: "Proposed authorized integration",
+        desc: "A conceptual workflow for legally permitted offline verification using approved QR or XML methods, designed to avoid unnecessary retention of raw Aadhaar information."
+      },
+      {
+        id: "digital", icon: "🛡️", title: "Digital Identity Verification",
+        status: "Proposed service",
+        desc: "A unified way to manage verification status for academic credentials, professional roles and contact channels, with clear user consent."
+      },
+      {
+        id: "storage", icon: "🔐", title: "Secure Identity Storage",
+        status: "Proposed service",
+        desc: "A privacy-focused personal vault concept for organizing user-approved identity attributes and securely managing access to sensitive records."
+      }
+    ];
+
+    // TECHNOLOGY CONTENT DATA: each array row contains icon, title and description for a technology card.
+    const TECHNOLOGIES = [
+      ["🧠","Artificial Intelligence (AI)","Assists users in organizing identity information, identifying possible privacy risks and surfacing helpful insights."],
+      ["💬","Natural Language Processing (NLP)","Processes conversational text to identify relevant information such as skills, education, values and user intent."],
+      ["🔍","Optical Character Recognition (OCR)","Extracts printed or structured text from uploaded certificates and documents for user review and approval."],
+      ["🌏","Multilingual Processing","Designed to support Kannada, Hindi, Tamil, Telugu, Malayalam and English for more accessible identity experiences."],
+      ["☁️","Cloud Storage","A proposed architecture separating document storage from metadata to support controlled and secure information management."],
+      ["🔑","Authentication & Security","Explores authorization concepts that let users grant limited, time-bound and revocable access to selected attributes."]
+    ];
+
+    // LOGO COMPONENT: draws the single-color SocialIDy symbol with DataDice Technologies stacked directly below SocialIDy.
+    function Logo({ light = false, small = false }) {
+      const color = light ? "#FFFFFF" : "#0A4552";
+      const dataColor = light ? "#4ADE80" : "#167C2B";
+      const diceColor = light ? "#F87171" : "#EB2B18";
+      const techColor = light ? "#7DD3FC" : "#5B9BD5";
+      return (
+        <span className="brand" aria-label="SocialIDy, powered by DataDice Technologies">
+          <svg className="brand-symbol" viewBox="0 0 64 64" fill="none" aria-hidden="true" style={{color, width: small ? 38 : 46, height: small ? 38 : 46}}>
+            <path d="M32 6 52 13v18c0 13.5-8.8 22.8-20 27-11.2-4.2-20-13.5-20-27V13L32 6Z" fill="currentColor" fillOpacity=".1" stroke="currentColor" strokeWidth="3.2" strokeLinejoin="round"/>
+            <circle cx="32" cy="24" r="6.8" fill="currentColor"/>
+            <path d="M20.5 46.5c0-6.7 5-10.3 11.5-10.3s11.5 3.6 11.5 10.3" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"/>
+          </svg>
+          <span className="brand-text">
+            <span className="brand-name" style={{fontSize: small ? "1.35rem" : "1.55rem", color}}>SocialIDy</span>
+            <span className="powered" style={{color: light ? "#D7ECF0" : "#2B3B3A"}}>
+              <span style={{marginTop: 2}}>Powered by</span>
+              <span className="dd-mark">
+                <span className="dd-top" style={{color: dataColor}}>
+                  <span style={{marginRight: 2}}>Data</span>
+                  <svg width="15" height="13" viewBox="0 0 24 20" fill="none" aria-hidden="true" style={{marginRight: 1}}>
+                    <circle cx="3.2" cy="4.8" r="1.65" fill="#F5B400" />
+                    <circle cx="9.6" cy="3.2" r="1.65" fill="#F5B400" />
+                    <circle cx="6.4" cy="9.8" r="1.65" fill="#F5B400" />
+                    <circle cx="3.2" cy="14.8" r="1.65" fill="#F5B400" />
+                    <circle cx="9.6" cy="16.4" r="1.65" fill="#F5B400" />
+                    <polygon points="12.5,1.5 22,4.2 22,15.8 12.5,18.5" fill={diceColor} />
+                  </svg>
+                  <b style={{color: diceColor}}>ice</b>
+                </span>
+                <span className="dd-bottom" style={{color: techColor}}>Technologies</span>
+              </span>
+            </span>
+          </span>
+        </span>
+      );
+    }
+
+    // NAVBAR COMPONENT: shared top menu.
+    function Navbar({ page, navigate }) {
+      const [open,setOpen] = useState(false);
+      const items = [["home","Home"],["story","Our Story"],["ecosystem","Ecosystem"],["engine","Innovation Engine"]];
+      const go = id => { navigate(id); setOpen(false); };
+      useEffect(() => {
+        document.body.classList.toggle("menu-open",open);
+        return () => document.body.classList.remove("menu-open");
+      },[open]);
+      return (
+        <header className="navbar">
+          <div className="container nav-inner">
+            <button className="brand" onClick={() => go("home")} aria-label="Go to SocialIDy home"><Logo /></button>
+            <button className="menu-toggle" aria-label={open ? "Close navigation menu" : "Open navigation menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
+            <nav className={`nav-menu ${open ? "open" : ""}`} aria-label="Main navigation">
+              <div className="nav-links">
+                {items.map(([id,label]) => <button key={id} className={`nav-link ${page===id ? "active" : ""}`} aria-current={page===id ? "page" : undefined} onClick={() => go(id)}>{label}</button>)}
+              </div>
+              <button className={`btn btn-primary nav-cta ${page==="connect" ? "active-page" : ""}`} onClick={() => go("connect")}>Let's Talk</button>
+            </nav>
+          </div>
+        </header>
+      );
+    }
+
+    // NETWORK CANVAS: animates connected dots behind the homepage hero.
+    function NetworkCanvas() {
+      const ref = useRef(null);
+      useEffect(() => {
+        const canvas = ref.current;
+        if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const ctx = canvas.getContext("2d");
+        let raf, width=0, height=0, particles=[];
+        const resize = () => {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          width = rect.width; height = rect.height;
+          canvas.width = width*dpr; canvas.height = height*dpr;
+          ctx.setTransform(dpr,0,0,dpr,0,0);
+          const count = width < 700 ? 24 : 42;
+          particles = Array.from({length:count},() => ({
+            x:Math.random()*width,y:Math.random()*height,
+            vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,
+            r:Math.random()*1.6+1,gold:Math.random()>.76
+          }));
+        };
+        const draw = () => {
+          ctx.clearRect(0,0,width,height);
+          particles.forEach((p,i) => {
+            p.x+=p.vx; p.y+=p.vy;
+            if(p.x<0||p.x>width)p.vx*=-1;
+            if(p.y<0||p.y>height)p.vy*=-1;
+            for(let j=i+1;j<particles.length;j++){
+              const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);
+              if(d<135){ctx.strokeStyle=`rgba(125,211,252,${.18*(1-d/135)})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+            }
+            ctx.fillStyle=p.gold?"rgba(217,155,38,.85)":"rgba(125,211,252,.75)";
+            ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+          });
+          raf=requestAnimationFrame(draw);
+        };
+        resize(); draw();
+        const observer = new ResizeObserver(resize);
+        observer.observe(canvas.parentElement);
+        return () => { cancelAnimationFrame(raf); observer.disconnect(); };
+      },[]);
+      return <canvas ref={ref} aria-hidden="true" style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none",zIndex:-1}} />;
+    }
+
+    // HERO VISUAL: SVG illustration of a protected identity connected to secure vault, AI, OCR and consent.
+    function HeroVisual() {
+      return (
+        <div className="visual-panel">
+          <div className="visual-top"><span>THE SocialIDy TRUST FABRIC</span><strong>PRIVACY-FIRST CONCEPT</strong></div>
+          <svg className="identity-art" viewBox="0 0 500 350" role="img" aria-label="Illustration of a protected digital identity connected to AI, OCR, consent and secure storage">
+            <defs>
+              <radialGradient id="glow"><stop offset="0%" stopColor="#22D3EE" stopOpacity=".35"/><stop offset="100%" stopColor="#0A4552" stopOpacity="0"/></radialGradient>
+              <linearGradient id="scan"><stop stopColor="#7DD3FC" stopOpacity="0"/><stop offset=".5" stopColor="#7DD3FC"/><stop offset="1" stopColor="#7DD3FC" stopOpacity="0"/></linearGradient>
+            </defs>
+            <circle cx="250" cy="174" r="150" fill="url(#glow)"/>
+            <circle cx="250" cy="174" r="125" fill="none" stroke="#D99B26" strokeOpacity=".55" strokeDasharray="5 8"/>
+            <circle cx="250" cy="174" r="91" fill="none" stroke="#7DD3FC" strokeOpacity=".35"/>
+            <g strokeWidth="1.5" fill="none">
+              <path d="M250 174 93 73M250 174 407 73M250 174 93 278M250 174 407 278" stroke="#7DD3FC" strokeOpacity=".7"/>
+            </g>
+            <rect x="202" y="126" width="96" height="96" rx="25" fill="#0A4552" stroke="#D99B26" strokeWidth="2.5"/>
+            <circle cx="250" cy="159" r="12" fill="#F2F8F9"/>
+            <path d="M228 198c0-13 9-20 22-20s22 7 22 20" stroke="#BAE6FD" strokeWidth="4" strokeLinecap="round" fill="none"/>
+            <rect className="scan-line" x="190" y="173" width="120" height="3" fill="url(#scan)"/>
+            {[
+              [18,48,"SECURE VAULT","#D99B26"],[338,48,"AI + NLP ENGINE","#7DD3FC"],
+              [18,253,"OCR INTELLIGENCE","#7DD3FC"],[338,253,"USER CONSENT","#D99B26"]
+            ].map(([x,y,label,color]) => <g key={label} transform={`translate(${x},${y})`}>
+              <rect width="144" height="47" rx="12" fill="#062830" stroke={color} strokeWidth="1.4"/>
+              <text x="72" y="29" fill="#F2F8F9" fontSize="11" fontWeight="700" textAnchor="middle">{label}</text>
+            </g>)}
+          </svg>
+          <div className="visual-bottom"><span>Human-centered identity management</span><strong>Consent • Clarity • Control</strong></div>
+        </div>
+      );
+    }
+
+    // REUSABLE SECTION HEADING
+    function SectionHeading({tag,title,description}) {
+      return <div className="section-heading reveal"><span className="eyebrow">{tag}</span><h2>{title}</h2><p>{description}</p></div>;
+    }
+
+    // ==========================================================
+    // HOME PAGE COMPONENT
+    // ==========================================================
+    function Home({navigate}) {
+      return <>
+        {/* HOME SECTION 1 — HERO */}
+        <section className="hero">
+          <video className="hero-video" autoPlay muted loop playsInline preload="none" aria-hidden="true">
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-connections-27611-large.mp4" type="video/mp4"/>
+          </video>
+          <div className="hero-grid"></div><div className="hero-glow"></div><NetworkCanvas/>
+          <div className="container hero-layout">
+            <div className="reveal visible">
+              <span className="eyebrow dark">✦ Home · The SocialIDy Experience</span>
+              <h1>Your Identity, Protected &amp; Powered by <span>SocialIDy.</span></h1>
+              <p className="hero-copy">SocialIDy reimagines how individuals and organizations manage digital identity combining consent-first security, AI and OCR document intelligence, and transparent privacy governance in one unified platform.</p>
+              <div className="button-row">
+                <button className="btn btn-gold" onClick={() => navigate("ecosystem")}>Explore Ecosystem <span>→</span></button>
+                <button className="btn btn-light" onClick={() => navigate("connect")}>Let's Talk <span>↗</span></button>
+              </div>
+              <p className="hero-note">A human-centered digital identity platform concept by DataDice Technologies.</p>
+            </div>
+            <div className="reveal visible"><HeroVisual/></div>
+          </div>
+        </section>
+
+        {/* HOME SECTION 2 — WHY SocialIDy (Balanced Two-Column Layout) */}
+        <section className="section section-white">
+          <div className="container split">
+            <div className="reveal">
+              <span className="eyebrow">Why SocialIDy</span>
+              <h2>A New Standard for Digital Identity &amp; Human Trust</h2>
+              <p>Today’s digital ecosystem often requires people to scatter sensitive records across multiple platforms and forms. SocialIDy introduces a structured, user-governed approach where consent, security and clarity come first.</p>
+              <div className="principle-list">
+                <div className="principle"><span className="check">✓</span><span><b>Control stays with the individual.</b><br/>Make informed choices about what information is shared.</span></div>
+                <div className="principle"><span className="check">✓</span><span><b>Use technology with purpose.</b><br/>Apply AI and OCR to assist with document understanding.</span></div>
+                <div className="principle"><span className="check">✓</span><span><b>Build trust through transparency.</b><br/>Make privacy expectations and platform scope clear.</span></div>
+              </div>
+            </div>
+
+            <div className="card reveal" style={{background: "linear-gradient(155deg, #F6FBFC 0%, #E4F1F4 100%)", padding: 32, border: "1px solid var(--border)"}}>
+              <span className="eyebrow gold" style={{marginBottom: 16}}>Traditional vs. SocialIDy</span>
+              <h3 style={{fontSize: "1.35rem", marginBottom: 18}}>How User-Governed Identity Changes Everything</h3>
+              <div style={{display: "grid", gap: 14}}>
+                <div style={{background: "#FFFFFF", padding: "14px 16px", borderRadius: 12, border: "1px solid var(--border)"}}>
+                  <div style={{fontSize: ".75rem", fontWeight: 800, color: "#8B1E1E", textTransform: "uppercase", marginBottom: 4}}>Old Way • Scattered Records</div>
+                  <p style={{fontSize: ".88rem", margin: 0}}>Uploading full PDFs and raw ID numbers repeatedly across unverified forms with zero revocation control.</p>
+                </div>
+                <div style={{background: "#0A4552", color: "#FFFFFF", padding: "16px", borderRadius: 12}}>
+                  <div style={{fontSize: ".75rem", fontWeight: 800, color: "#FDE68A", textTransform: "uppercase", marginBottom: 4}}>SocialIDy Way • Consent-First</div>
+                  <p style={{fontSize: ".88rem", color: "#E2F1F4", margin: 0}}>AI &amp; OCR organize your credentials once—you share only verified, time-bound attributes with one-click revocation.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* HOME SECTION 3 — OUR FOUNDATIONS */}
+        <section className="section section-tint">
+          <div className="container">
+            <SectionHeading tag="Our foundations" title="Technology With People at the Center" description="SocialIDy brings together three guiding principles to make digital identity more understandable, manageable and trustworthy."/>
+            <div className="grid-3">
+              <article className="card reveal"><div className="icon-box">🛡️</div><h3>Consent-First Architecture</h3><p>A proposed model where identity attributes are shared only with clear user permission and appropriate access controls.</p></article>
+              <article className="card reveal"><div className="icon-box">🧠</div><h3>Intelligent Document Understanding</h3><p>Proposed AI, NLP and OCR workflows can help turn complex multilingual records into structured information for user review.</p></article>
+              <article className="card reveal"><div className="icon-box">🤝</div><h3>Enterprise &amp; Community Trust</h3><p>Designed to help organizations explore more transparent onboarding and verification while reducing unnecessary data exposure.</p></article>
+            </div>
+          </div>
+        </section>
+
+        {/* HOME SECTION 4 — SERVICE PREVIEW + CTA */}
+        <section className="section">
+          <div className="container">
+            <SectionHeading tag="Ecosystem & technology" title="Proposed Identity Services & AI Innovation" description="Explore the service concepts and technology pillars that shape the SocialIDy vision."/>
+            <div className="grid-3" style={{marginBottom:42}}>
+              {SERVICES.map(s => <article className="card service-card reveal" key={s.id}><span className="status">{s.status}</span><div className="icon-box">{s.icon}</div><h3>{s.title}</h3><p>{s.desc}</p></article>)}
+            </div>
+            <div className="cta-band reveal">
+              <div><span className="eyebrow dark">Let's build trust together</span><h3>Ready to Collaborate or Learn More?</h3><p>Connect with our team for enterprise enquiries, research collaborations or a walkthrough of the proposed Innovation Engine.</p></div>
+              <button className="btn btn-gold" onClick={() => navigate("connect")}>Start a Conversation ↗</button>
+            </div>
+          </div>
+        </section>
+      </>;
+    }
+
+    // OUR STORY PAGE
+    function OurStory({navigate}) {
+      return <>
+        <section className="page-hero"><div className="container"><span className="eyebrow dark">Our Story · About SocialIDy</span><h1>Humanizing Digital Trust</h1><p>What SocialIDy is, the mission behind the concept, and the principles that guide a more transparent digital identity experience.</p></div></section>
+        <section className="section section-white"><div className="container split">
+          <div className="reveal"><span className="eyebrow">What is SocialIDy?</span><h2>A Sovereign Layer for Personal Identity &amp; Trusted Connections</h2>
+            <p><b>SocialIDy</b> is a modern technology platform concept focused on helping individuals understand their identity, organize verified information securely, and connect with organizations and communities through explicit consent.</p>
+            <p>Rather than treating identity as static paperwork or placing personal information into opaque systems, SocialIDy puts transparency, control and human dignity at the center of digital interactions.</p>
+            <div className="story-quote">“Your identity should work for you—not the other way around.”</div>
+          </div>
+          <div style={{display:"grid",gap:17}} className="reveal">
+            <div className="mission-card"><h3>🎯 Our Mission</h3><p>To empower individuals and organizations with accessible, multilingual and privacy-preserving tools to verify, manage and selectively share identity information with informed consent.</p></div>
+            <div className="mission-card gold"><h3>🔭 Our Vision</h3><p>A trusted digital ecosystem where proving who you are does not require compromising your personal privacy, and where connections thrive on verified authenticity.</p></div>
+          </div>
+        </div></section>
+        <section className="section section-tint"><div className="container">
+          <SectionHeading tag="Our differentiators" title="What Makes SocialIDy Different" description="The platform concept is guided by a set of principles that shape how identity information should be handled."/>
+          <div className="grid-3">
+            <article className="card reveal"><div className="icon-box">👤</div><h3>User Sovereignty First</h3><p>Individuals should remain in control of their information, with clear ways to allow, limit or revoke access where supported.</p></article>
+            <article className="card reveal"><div className="icon-box">🔒</div><h3>Privacy-by-Design Ethics</h3><p>Emphasize data minimization, lawful verification methods, limited exposure and transparent consent practices.</p></article>
+            <article className="card reveal"><div className="icon-box">✨</div><h3>AI That Assists, Never Exploits</h3><p>Use AI and OCR to support document organization and understanding—not to profile people or monetize their identity.</p></article>
+          </div>
+          <div style={{textAlign:"center",marginTop:36}}><button className="btn btn-primary" onClick={() => navigate("ecosystem")}>Explore the Ecosystem →</button></div>
+        </div></section>
+      </>;
+    }
+
+    // ECOSYSTEM PAGE
+    function Ecosystem() {
+      return <>
+        <section className="page-hero"><div className="container"><span className="eyebrow dark">Ecosystem · Proposed Identity Solutions</span><h1>The SocialIDy Ecosystem</h1><p>A cohesive suite of privacy-first identity verification and secure storage service concepts designed around user choice and responsible data handling.</p></div></section>
+        <section className="section"><div className="container">
+          <SectionHeading tag="Identity services" title="A Connected Set of Identity Capabilities" description="Each service is presented as a proposed capability. Availability depends on future implementation, authorization and compliance requirements."/>
+          <div className="grid-3">{SERVICES.map(s=><article className="card service-card reveal" key={s.id}><span className="status">{s.status}</span><div className="icon-box">{s.icon}</div><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div>
+        </div></section>
+        <section className="section section-white"><div className="container split">
+          <div className="reveal"><span className="eyebrow">A responsible approach</span><h2>Verification Without Unnecessary Exposure</h2><p>Identity verification should request only what is needed for a specific purpose. SocialIDy explores workflows that prioritize lawful methods, informed consent and limited data retention.</p>
+            <div className="principle-list">
+              <div className="principle"><span className="check">✓</span><span>Explain why information is requested.</span></div>
+              <div className="principle"><span className="check">✓</span><span>Prefer approved verification methods and minimum necessary attributes.</span></div>
+              <div className="principle"><span className="check">✓</span><span>Keep users informed about the scope and status of a request.</span></div>
+            </div>
+          </div>
+          <div className="card reveal" style={{background:"linear-gradient(145deg,#062830,#0A4552)",color:"white",padding:32}}>
+            <div style={{fontSize:"2.3rem",marginBottom:15}}>🪪</div><span className="eyebrow dark">Illustrative flow</span><h3 style={{color:"white",fontSize:"1.5rem",margin:"15px 0"}}>A consent-led verification journey</h3>
+            <div style={{display:"grid",gap:12}}>
+              {["User reviews the verification request","Purpose and required attributes are explained","An authorized method is selected","Result is shared within the permitted scope"].map((x,i)=><div key={x} style={{display:"flex",gap:12,alignItems:"center",color:"#D7ECF0",fontSize:".88rem"}}><span style={{display:"grid",placeItems:"center",width:29,height:29,borderRadius:9,background:"rgba(253,230,138,.15)",color:"#FDE68A",fontWeight:800,flex:"0 0 auto"}}>{i+1}</span>{x}</div>)}
+            </div>
+            <p style={{color:"#B8DCE3",fontSize:".75rem",marginTop:20}}>Conceptual illustration only. No live Aadhaar verification is performed by this website.</p>
+          </div>
+        </div></section>
+      </>;
+    }
+
+    // INNOVATION ENGINE PAGE
+    function InnovationEngine() {
+      return <>
+        <section className="page-hero"><div className="container"><span className="eyebrow dark">Innovation Engine · Technology</span><h1>Intelligence &amp; Security Architecture</h1><p>How proposed AI, NLP, OCR, multilingual processing and security concepts can work together to support the SocialIDy experience.</p></div></section>
+        <section className="section"><div className="container">
+          <SectionHeading tag="Technology pillars" title="The Building Blocks Behind SocialIDy" description="A technology vision combining intelligent document understanding with responsible identity and access management."/>
+          <div className="grid-3">{TECHNOLOGIES.map(([icon,title,desc])=><article className="card tech-card reveal" key={title}><div className="icon-box">{icon}</div><h3>{title}</h3><p>{desc}</p></article>)}</div>
+        </div></section>
+        <section className="section section-white"><div className="container split">
+          <div className="reveal"><span className="eyebrow">Security philosophy</span><h2>Privacy Is a Design Requirement</h2><p>Technology should make identity interactions safer and easier to understand. SocialIDy’s proposed architecture emphasizes limited access, clear authorization and secure handling of information.</p></div>
+          <div className="grid-2 reveal">
+            <div className="card"><div className="icon-box">🔐</div><h3>Access Control</h3><p>Explore scoped permissions and time-limited access.</p></div>
+            <div className="card"><div className="icon-box">🧩</div><h3>Data Minimization</h3><p>Share only the attributes needed for a stated purpose.</p></div>
+            <div className="card"><div className="icon-box">🧾</div><h3>Transparency</h3><p>Make information use and consent understandable.</p></div>
+            <div className="card"><div className="icon-box">🌐</div><h3>Accessibility</h3><p>Consider multilingual and inclusive user experiences.</p></div>
+          </div>
+        </div></section>
+      </>;
+    }
+
+    // LET’S Talk
+    function LetsConnect() {
+      const [form,setForm] = useState({name:"",email:"",type:"General Enquiry",subject:"",message:""});
+      const [error,setError] = useState("");
+      const [success,setSuccess] = useState(false);
+      const [collab,setCollab] = useState({email:"",location:"",linkedin:"",github:"",website:""});
+      const [collabError,setCollabError] = useState("");
+      const [collabSuccess,setCollabSuccess] = useState(false);
+
+      const emailValid = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+      const update = (key,value) => { setForm(old=>({...old,[key]:value})); setError(""); setSuccess(false); };
+      const updateCollab = (key,value) => { setCollab(old=>({...old,[key]:value})); setCollabError(""); setCollabSuccess(false); };
+
+      const submit = e => {
+        e.preventDefault(); setError(""); setSuccess(false);
+        if(!form.name.trim()||!form.email.trim()||!form.subject.trim()||!form.message.trim()){setError("Please complete all required fields.");return;}
+        if(!emailValid(form.email)){setError("Please enter a valid email address.");return;}
+        setSuccess(true);
+      };
+
+      const submitCollab = e => {
+        e.preventDefault(); setCollabError(""); setCollabSuccess(false);
+        if(!Object.values(collab).some(v=>v.trim())){setCollabError("Please enter at least one contact or collaboration detail.");return;}
+        if(collab.email && !emailValid(collab.email)){setCollabError("Please enter a valid email address.");return;}
+        setCollabSuccess(true);
+      };
+
+      return <>
+        <section className="page-hero"><div className="container"><span className="eyebrow dark">Contact · Let's Talk</span><h1>Start a Conversation With SocialIDy</h1><p>Reach out for general enquiries, business identity solutions, or research and technology collaborations.</p></div></section>
+        <section className="section"><div className="container contact-grid">
+          <div className="card contact-card reveal">
+            <h2>Send an Enquiry</h2><p>Tell us a little about what you would like to discuss.</p>
+            <form onSubmit={submit} noValidate>
+              <div className="form-grid">
+                <div className="field"><label htmlFor="full-name">Full Name *</label><input id="full-name" value={form.name} onChange={e=>update("name",e.target.value)} placeholder="Enter your full name" autoComplete="name" required/></div>
+                <div className="field"><label htmlFor="email">Email Address *</label><input id="email" type="email" value={form.email} onChange={e=>update("email",e.target.value)} placeholder="you@organization.com" autoComplete="email" required/></div>
+              </div>
+              <div className="form-grid">
+                <div className="field"><label htmlFor="enquiry-type">Enquiry Category</label><select id="enquiry-type" value={form.type} onChange={e=>update("type",e.target.value)}><option>General Enquiry</option><option>Business Enquiry</option><option>Collaboration Opportunity</option><option>UI/UX &amp; Product Feedback</option></select></div>
+                <div className="field"><label htmlFor="subject">Subject *</label><input id="subject" value={form.subject} onChange={e=>update("subject",e.target.value)} placeholder="How can we help?" required/></div>
+              </div>
+              <div className="field"><label htmlFor="message">Message *</label><textarea id="message" value={form.message} onChange={e=>update("message",e.target.value)} placeholder="Share details about your enquiry, organization or collaboration idea..." required/></div>
+              {error && <div className="form-message error" role="alert">{error}</div>}
+              {success && <div className="form-message success" role="status"><b>Demo validation successful.</b> Thank you, {form.name}. Your {form.type.toLowerCase()} has been validated locally. No message was transmitted or stored.</div>}
+              <button type="submit" className="btn btn-primary" style={{width:"100%",marginTop:17}}>Validate Enquiry <span>→</span></button>
+            </form>
+          </div>
+
+          <div className="card contact-card collab-panel reveal">
+            <span className="eyebrow">Work with us</span><h2 style={{marginTop:14}}>Business &amp; Collaboration Opportunities</h2>
+            <p>We welcome dialogue with HR leaders, enterprise architects, AI/NLP researchers and digital public infrastructure enthusiasts interested in privacy-first identity solutions.</p>
+            <form onSubmit={submitCollab} noValidate>
+              <div className="field"><label htmlFor="org-email">Email</label><input id="org-email" type="email" value={collab.email} onChange={e=>updateCollab("email",e.target.value)} placeholder="Organization email address"/></div>
+              <div className="field"><label htmlFor="org-location">Location</label><input id="org-location" value={collab.location} onChange={e=>updateCollab("location",e.target.value)} placeholder="City, state, country"/></div>
+              <div className="form-grid">
+                <div className="field"><label htmlFor="linkedin">LinkedIn</label><input id="linkedin" value={collab.linkedin} onChange={e=>updateCollab("linkedin",e.target.value)} placeholder="Profile URL or handle"/></div>
+                <div className="field"><label htmlFor="github">GitHub</label><input id="github" value={collab.github} onChange={e=>updateCollab("github",e.target.value)} placeholder="Profile URL or handle"/></div>
+              </div>
+              <div className="field"><label htmlFor="website">Website</label><input id="website" value={collab.website} onChange={e=>updateCollab("website",e.target.value)} placeholder="Organization website URL"/></div>
+              {collabError && <div className="form-message error" role="alert">{collabError}</div>}
+              {collabSuccess && <div className="form-message success" role="status"><b>Details validated in demo mode.</b> Your entries are visible in this form only; nothing has been sent or saved.</div>}
+              <button type="submit" className="btn btn-primary" style={{width:"100%",marginTop:17}}>Submit Collaboration Details →</button>
+            </form>
+            
+          </div>
+        </div></section>
+      </>;
+    }
+
+    // FOOTER COMPONENT
+    function Footer({navigate}) {
+      const link = (id,label) => <li><button className="footer-link" onClick={()=>navigate(id)}>{label}</button></li>;
+      return <footer className="footer"><div className="container">
+        <div className="footer-grid">
+          <div><button onClick={()=>navigate("home")} style={{background:"none",border:0,marginBottom:17}}><Logo light small/></button><p>A human-centered digital identity platform concept uniting personal governance, secure credential management, AI/OCR intelligence and trusted organizational connections.</p></div>
+          <div><h4>Explore</h4><ul>{link("home","Home – The SocialIDy Experience")}{link("story","Our Story")}{link("ecosystem","Ecosystem")}{link("engine","Innovation Engine")}</ul></div>
+          <div><h4>Connect</h4><ul>{link("connect","Let's Talk")}{link("connect","Business & Collaboration")}</ul></div>
+          <div><h4>Privacy &amp; Scope Notice</h4><p>SocialIDy is currently presented as a frontend UI/UX prototype. No backend APIs, live Aadhaar verification, document processing or real personal-data storage are active.</p></div>
+        </div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} SocialIDy. All rights reserved.</span><span>Powered by DataDice Technologies</span></div>
+      </div></footer>;
+    }
+
+    // MAIN APP COMPONENT
+    function App() {
+      const [page,setPage] = useState("home");
+      const navigate = id => { setPage(id); window.scrollTo({top:0,behavior:"smooth"}); };
+      useEffect(() => {
+        const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+          if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target);}
+        }),{threshold:.12});
+        document.querySelectorAll(".reveal:not(.visible)").forEach(el=>observer.observe(el));
+        return () => observer.disconnect();
+      },[page]);
+      useEffect(() => { document.title = `${({home:"Home",story:"Our Story",ecosystem:"Ecosystem",engine:"Innovation Engine",connect:"Let's Talk"})[page]} | SocialIDy`; },[page]);
+      return <><Navbar page={page} navigate={navigate}/><main key={page}>
+        {page==="home" && <Home navigate={navigate}/>}
+        {page==="story" && <OurStory navigate={navigate}/>}
+        {page==="ecosystem" && <Ecosystem/>}
+        {page==="engine" && <InnovationEngine/>}
+        {page==="connect" && <LetsConnect/>}
+      </main><Footer navigate={navigate}/></>;
+    }
+
+    // START THE WEBSITE
+    ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+  </script>
+</body>
+</html>
